@@ -1,7 +1,7 @@
 package br.com.fiap.oficina.application.ordemservico;
 
 import br.com.fiap.oficina.domain.NaoEncontradoException;
-import br.com.fiap.oficina.domain.ordemservico.CadastroDeVeiculos;
+import br.com.fiap.oficina.domain.ordemservico.CadastroDeClientes;
 import br.com.fiap.oficina.domain.ordemservico.OrdemServico;
 import br.com.fiap.oficina.domain.ordemservico.OrdemServicoRepository;
 
@@ -9,15 +9,15 @@ import br.com.fiap.oficina.domain.ordemservico.OrdemServicoRepository;
 final class OrdensDoTitular {
 
     private final OrdemServicoRepository ordens;
-    private final CadastroDeVeiculos veiculos;
+    private final CadastroDeClientes clientes;
 
-    OrdensDoTitular(OrdemServicoRepository ordens, CadastroDeVeiculos veiculos) {
+    OrdensDoTitular(OrdemServicoRepository ordens, CadastroDeClientes clientes) {
         this.ordens = ordens;
-        this.veiculos = veiculos;
+        this.clientes = clientes;
     }
 
     OrdemServico obter(Long ordemId, String cpfCnpj) {
-        String titular = veiculos.normalizarCpfCnpj(cpfCnpj);
+        String titular = clientes.normalizarCpfCnpj(cpfCnpj);
         return ordens.buscarPorId(ordemId).filter(o -> o.getCpfCnpj().equals(titular))
                 .orElseThrow(() -> new NaoEncontradoException("ORDEM_SERVICO_NAO_ENCONTRADA",
                         "Ordem de servico nao encontrada"));

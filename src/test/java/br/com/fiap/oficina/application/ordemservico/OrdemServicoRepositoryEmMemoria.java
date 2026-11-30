@@ -3,7 +3,9 @@ package br.com.fiap.oficina.application.ordemservico;
 import br.com.fiap.oficina.domain.ordemservico.OrdemServico;
 import br.com.fiap.oficina.domain.ordemservico.OrdemServicoRepository;
 import br.com.fiap.oficina.domain.ordemservico.StatusOrdemServico;
+import br.com.fiap.oficina.domain.ordemservico.TempoMedioDeExecucao;
 import br.com.fiap.oficina.domain.Pagina;
+import java.time.Duration;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -53,9 +55,14 @@ class OrdemServicoRepositoryEmMemoria implements OrdemServicoRepository {
     }
 
     @Override
-    public List<OrdemServico> listarFinalizadas() {
-        return armazenadas.keySet().stream().map(id -> copia(id, armazenadas.get(id)))
-                .filter(o -> o.tempoDeExecucao().isPresent()).toList();
+    public TempoMedioDeExecucao tempoMedioDeExecucao() {
+        List<Duration> tempos = armazenadas.values().stream()
+                .flatMap(o -> o.tempoDeExecucao().stream()).toList();
+        if (tempos.isEmpty()) {
+            return TempoMedioDeExecucao.semOrdens();
+        }
+        long totalMillis = tempos.stream().mapToLong(Duration::toMillis).sum();
+        return new TempoMedioDeExecucao(Duration.ofMillis(totalMillis / tempos.size()), tempos.size());
     }
 
     private static OrdemServico copia(Long id, OrdemServico o) {

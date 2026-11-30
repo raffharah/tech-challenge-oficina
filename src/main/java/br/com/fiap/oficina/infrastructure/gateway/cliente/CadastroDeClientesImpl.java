@@ -8,18 +8,18 @@ import br.com.fiap.oficina.application.cliente.VeiculoDTO;
 import br.com.fiap.oficina.domain.DomainException;
 import br.com.fiap.oficina.domain.cliente.CpfCnpj;
 import br.com.fiap.oficina.domain.cliente.Placa;
-import br.com.fiap.oficina.domain.ordemservico.CadastroDeVeiculos;
+import br.com.fiap.oficina.domain.ordemservico.CadastroDeClientes;
 import br.com.fiap.oficina.domain.ordemservico.VeiculoIdentificado;
 import org.springframework.stereotype.Component;
 
 @Component
-public class CadastroDeVeiculosImpl implements CadastroDeVeiculos {
+public class CadastroDeClientesImpl implements CadastroDeClientes {
 
     private final ConsultarClientes clientes;
     private final ConsultarVeiculos veiculos;
     private final RegistrarEmailDoCliente registrarEmail;
 
-    CadastroDeVeiculosImpl(ConsultarClientes clientes, ConsultarVeiculos veiculos,
+    CadastroDeClientesImpl(ConsultarClientes clientes, ConsultarVeiculos veiculos,
             RegistrarEmailDoCliente registrarEmail) {
         this.clientes = clientes;
         this.veiculos = veiculos;

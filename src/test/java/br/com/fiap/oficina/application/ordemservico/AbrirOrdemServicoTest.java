@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import br.com.fiap.oficina.application.ordemservico.AbrirOrdemServicoDTO.ItemSolicitadoDTO;
 import br.com.fiap.oficina.domain.DomainException;
 import br.com.fiap.oficina.domain.NaoEncontradoException;
-import br.com.fiap.oficina.domain.ordemservico.CadastroDeVeiculos;
+import br.com.fiap.oficina.domain.ordemservico.CadastroDeClientes;
 import br.com.fiap.oficina.domain.ordemservico.ItemCotado;
 import br.com.fiap.oficina.domain.ordemservico.Servico;
 import br.com.fiap.oficina.domain.ordemservico.StatusOrdemServico;
@@ -119,7 +119,7 @@ class AbrirOrdemServicoTest {
     }
 
     private AbrirOrdemServico abrir(BiFunction<String, String, VeiculoIdentificado> identificar) {
-        return new AbrirOrdemServico(ordens, new CadastroDeVeiculos() {
+        return new AbrirOrdemServico(ordens, new CadastroDeClientes() {
             @Override
             public VeiculoIdentificado identificar(String cpfCnpj, String placa) {
                 return identificar.apply(cpfCnpj, placa);

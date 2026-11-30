@@ -4,7 +4,6 @@ import br.com.fiap.oficina.domain.Pagina;
 import br.com.fiap.oficina.domain.cliente.Placa;
 import br.com.fiap.oficina.domain.cliente.Veiculo;
 import br.com.fiap.oficina.domain.cliente.VeiculoRepository;
-import java.time.Year;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
@@ -66,9 +65,8 @@ public class VeiculoRepositoryImpl implements VeiculoRepository {
         jpa.flush();
     }
 
-    // ponytail: ano ja persistido; reconstroi com limite maximo para nao revalidar contra o relogio
     private static Veiculo paraModelo(VeiculoEntity entity) {
-        return new Veiculo(entity.id, new Placa(entity.placa), entity.marca, entity.modelo, entity.ano,
-                entity.clienteId, Math.max(entity.ano, Year.now().getValue()));
+        return Veiculo.restaurar(entity.id, new Placa(entity.placa), entity.marca, entity.modelo, entity.ano,
+                entity.clienteId);
     }
 }

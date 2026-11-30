@@ -8,20 +8,18 @@ import java.time.Clock;
 public class IniciarDiagnostico {
 
     private final OrdemServicoRepository ordens;
-    private final NotificacaoDeStatus notificacao;
+    private final RegistroDeMudancaDeStatus registro;
     private final Clock clock;
 
     public IniciarDiagnostico(OrdemServicoRepository ordens, NotificacaoDeStatus notificacao, Clock clock) {
         this.ordens = ordens;
-        this.notificacao = notificacao;
+        this.registro = new RegistroDeMudancaDeStatus(ordens, notificacao);
         this.clock = clock;
     }
 
     public OrdemServicoDTO executar(Long ordemId) {
         OrdemServico ordem = ordens.obterPorId(ordemId);
         ordem.iniciarDiagnostico(clock.instant());
-        OrdemServico salva = ordens.salvar(ordem);
-        notificacao.notificar(salva);
-        return OrdemServicoDTO.de(salva);
+        return registro.registrar(ordem);
     }
 }

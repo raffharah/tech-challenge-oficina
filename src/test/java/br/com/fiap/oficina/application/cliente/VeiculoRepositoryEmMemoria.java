@@ -18,8 +18,8 @@ class VeiculoRepositoryEmMemoria implements VeiculoRepository {
     @Override
     public Veiculo salvar(Veiculo veiculo) {
         Veiculo salvo = veiculo.getId() == null
-                ? new Veiculo(++sequencia, veiculo.getPlaca(), veiculo.getMarca(), veiculo.getModelo(),
-                        veiculo.getAno(), veiculo.getClienteId(), veiculo.getAno())
+                ? Veiculo.restaurar(++sequencia, veiculo.getPlaca(), veiculo.getMarca(), veiculo.getModelo(),
+                        veiculo.getAno(), veiculo.getClienteId())
                 : veiculo;
         armazenados.put(salvo.getId(), salvo);
         return salvo;

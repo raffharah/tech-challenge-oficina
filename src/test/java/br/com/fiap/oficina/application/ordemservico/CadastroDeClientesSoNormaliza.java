@@ -1,9 +1,9 @@
 package br.com.fiap.oficina.application.ordemservico;
 
-import br.com.fiap.oficina.domain.ordemservico.CadastroDeVeiculos;
+import br.com.fiap.oficina.domain.ordemservico.CadastroDeClientes;
 import br.com.fiap.oficina.domain.ordemservico.VeiculoIdentificado;
 
-final class CadastroDeVeiculosSoNormaliza implements CadastroDeVeiculos {
+final class CadastroDeClientesSoNormaliza implements CadastroDeClientes {
 
     @Override
     public VeiculoIdentificado identificar(String cpfCnpj, String placa) {

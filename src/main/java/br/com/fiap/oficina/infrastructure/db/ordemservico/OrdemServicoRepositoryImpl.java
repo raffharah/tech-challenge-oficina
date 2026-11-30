@@ -6,11 +6,11 @@ import br.com.fiap.oficina.domain.ordemservico.MudancaDeStatus;
 import br.com.fiap.oficina.domain.ordemservico.OrdemServico;
 import br.com.fiap.oficina.domain.ordemservico.OrdemServicoRepository;
 import br.com.fiap.oficina.domain.ordemservico.ServicoDaOrdem;
-import br.com.fiap.oficina.domain.ordemservico.StatusOrdemServico;
+import br.com.fiap.oficina.domain.ordemservico.TempoMedioDeExecucao;
 import br.com.fiap.oficina.infrastructure.db.ordemservico.OrdemServicoEntity.ItemEmbutido;
 import br.com.fiap.oficina.infrastructure.db.ordemservico.OrdemServicoEntity.MudancaDeStatusEntity;
 import br.com.fiap.oficina.infrastructure.db.ordemservico.OrdemServicoEntity.ServicoEmbutido;
-import java.util.List;
+import java.time.Duration;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -67,9 +67,13 @@ public class OrdemServicoRepositoryImpl implements OrdemServicoRepository {
     }
 
     @Override
-    public List<OrdemServico> listarFinalizadas() {
-        return jpa.findByStatusIn(List.of(StatusOrdemServico.FINALIZADA, StatusOrdemServico.ENTREGUE)).stream()
-                .map(OrdemServicoRepositoryImpl::paraModelo).toList();
+    public TempoMedioDeExecucao tempoMedioDeExecucao() {
+        OrdemServicoJpaRepository.TempoMedioLido lido = jpa.tempoMedioDeExecucao();
+        if (lido == null || lido.getOrdens() == 0) {
+            return TempoMedioDeExecucao.semOrdens();
+        }
+        return new TempoMedioDeExecucao(Duration.ofMillis(Math.round(lido.getMedia())),
+                Math.toIntExact(lido.getOrdens()));
     }
 
     private static ServicoEmbutido paraEmbutido(ServicoDaOrdem servico) {

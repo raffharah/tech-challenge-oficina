@@ -2,7 +2,6 @@ package br.com.fiap.oficina.domain.ordemservico;
 
 import br.com.fiap.oficina.domain.NaoEncontradoException;
 import br.com.fiap.oficina.domain.Pagina;
-import java.util.List;
 import java.util.Optional;
 
 public interface OrdemServicoRepository {
@@ -15,7 +14,7 @@ public interface OrdemServicoRepository {
 
     Pagina<OrdemServico> listarPorCpfCnpj(String cpfCnpj, int pagina, int tamanho);
 
-    List<OrdemServico> listarFinalizadas();
+    TempoMedioDeExecucao tempoMedioDeExecucao();
 
     default OrdemServico obterPorId(Long id) {
         return buscarPorId(id).orElseThrow(

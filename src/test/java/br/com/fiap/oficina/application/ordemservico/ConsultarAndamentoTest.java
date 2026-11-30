@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class ConsultarAndamentoTest {
 
     private final OrdemServicoRepositoryEmMemoria ordens = new OrdemServicoRepositoryEmMemoria();
-    private final ConsultarAndamento consultar = new ConsultarAndamento(ordens, new CadastroDeVeiculosSoNormaliza());
+    private final ConsultarAndamento consultar = new ConsultarAndamento(ordens, new CadastroDeClientesSoNormaliza());
 
     @Test
     void titularRecebeStatusHistoricoComponentesETotal() {
