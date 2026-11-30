@@ -20,6 +20,20 @@ public class Veiculo {
         atualizar(marca, modelo, ano, anoCorrente);
     }
 
+    private Veiculo(Long id, Placa placa, String marca, String modelo, int ano, Long clienteId) {
+        this.id = id;
+        this.placa = placa;
+        this.marca = marca;
+        this.modelo = modelo;
+        this.ano = ano;
+        this.clienteId = clienteId;
+    }
+
+    // Reconstrói um veículo já gravado: o ano foi validado na gravação, e o limite muda com o tempo
+    public static Veiculo restaurar(Long id, Placa placa, String marca, String modelo, int ano, Long clienteId) {
+        return new Veiculo(id, placa, marca, modelo, ano, clienteId);
+    }
+
     public void atualizar(String novaMarca, String novoModelo, int novoAno, int anoCorrente) {
         if (novaMarca == null || novaMarca.isBlank() || novoModelo == null || novoModelo.isBlank()) {
             throw new DomainException("VEICULO_INVALIDO", "Marca e modelo do veiculo sao obrigatorios");

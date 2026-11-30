@@ -55,6 +55,7 @@ Diagramas C4 em [`docs/ddd/c4/`](docs/ddd/c4/) e fluxos de negócio em [`docs/dd
 - Spring MVC, Bean Validation e Spring Data JPA;
 - PostgreSQL 16 e Flyway;
 - Spring Security OAuth2 Resource Server (JWT);
+- Spring Boot Actuator (saúde da aplicação);
 - Springdoc OpenAPI (Swagger UI);
 - JUnit 5, AssertJ, Spring Boot Test, Testcontainers e ArchUnit;
 - JaCoCo para cobertura;
@@ -83,6 +84,8 @@ O Compose sobe, nesta ordem:
 | `app` | build do `Dockerfile` | API na porta 8080, iniciada após o seed; o Flyway da aplicação fica desligado, pois o schema é do serviço `migration` |
 
 O seed é idempotente: ao subir de novo, itens e serviços já existentes não são alterados, preservando o saldo movimentado pelo uso. Para recriar o banco do zero, use `docker compose down -v`.
+
+O `app` fica `healthy` quando responde em `/actuator/health/liveness` (`HEALTHCHECK` do `Dockerfile`), reinicia sozinho se cair (`restart: unless-stopped`) e, ao parar, termina as requisições em andamento (desligamento gracioso: até 20 s por fase, dentro dos 30 s que o Compose espera). A JVM dimensiona a memória pelo limite do contêiner (`-XX:MaxRAMPercentage=75`).
 
 Variáveis opcionais (com padrão para demonstração): `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `APP_PORT`, `MAILPIT_PORT`, `JWT_SEGREDO` e `NOTIFICACAO_REMETENTE` (remetente dos e-mails de status).
 
@@ -151,6 +154,7 @@ Com a aplicação em execução:
 - Swagger UI: <http://localhost:8080/swagger-ui/index.html>
 - Especificação OpenAPI: <http://localhost:8080/v3/api-docs>
 - Caixa de e-mail (Mailpit): <http://localhost:8025>
+- Saúde: <http://localhost:8080/actuator/health>, com `/liveness` (a aplicação está de pé) e `/readiness` (a aplicação e o banco respondem), usadas pelo `HEALTHCHECK` e pelas probes do Kubernetes
 
 ### Obter o token
 
@@ -170,7 +174,7 @@ Envie o token retornado no cabeçalho `Authorization: Bearer <token>`. No Swagge
 
 | Acesso | Rotas |
 | --- | --- |
-| Público | `POST /autenticacao`, Swagger/OpenAPI |
+| Público | `POST /autenticacao`, Swagger/OpenAPI, `GET /actuator/health` (só o status, sem detalhes; os demais endpoints do Actuator não são expostos) |
 | Público (cliente da oficina) | `GET /cliente/ordens-servico?cpfCnpj=` (lista das próprias OS), `GET /cliente/ordens-servico/{id}?cpfCnpj=` (andamento), `POST /cliente/ordens-servico/{id}/decisao` (corpo `{"cpfCnpj": "...", "decisao": "APROVADO" \| "RECUSADO"}`) |
 | JWT | `/clientes`, `/veiculos`, `/servicos`, `/itens` (CRUD e entradas de estoque), `/ordens-servico` (abertura, componentes, orçamento, finalização, entrega, listagem, detalhamento e `GET /ordens-servico/tempo-medio-execucao`) |
 
@@ -207,7 +211,7 @@ O banco local se chama `oficina` (usuário e senha `oficina`), com schema `publi
 ```text
 .
 ├── .github/workflows/ci.yml         # pipeline de CI (build, testes, imagem Docker)
-├── Dockerfile                       # build multi-stage (JDK 21 → JRE 21)
+├── Dockerfile                       # build multi-stage (Maven + JDK 21 → JRE 21), HEALTHCHECK
 ├── docker-compose.yml               # postgres + migration + seed + app
 ├── docker/seed/seed.sql             # catálogo inicial da oficina
 ├── docs/

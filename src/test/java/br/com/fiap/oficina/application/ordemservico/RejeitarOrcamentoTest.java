@@ -19,7 +19,7 @@ class RejeitarOrcamentoTest {
 
     private final OrdemServicoRepositoryEmMemoria ordens = new OrdemServicoRepositoryEmMemoria();
     private final NotificacaoDeStatusEmMemoria notificacao = new NotificacaoDeStatusEmMemoria();
-    private final RejeitarOrcamento rejeitar = new RejeitarOrcamento(ordens, new CadastroDeVeiculosSoNormaliza(),
+    private final RejeitarOrcamento rejeitar = new RejeitarOrcamento(ordens, new CadastroDeClientesSoNormaliza(),
             notificacao, Clock.fixed(AGORA, ZoneOffset.UTC));
 
     @Test

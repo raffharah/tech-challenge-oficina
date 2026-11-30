@@ -1,6 +1,6 @@
 package br.com.fiap.oficina.domain.ordemservico;
 
-public interface CadastroDeVeiculos {
+public interface CadastroDeClientes {
 
     VeiculoIdentificado identificar(String cpfCnpj, String placa);
 

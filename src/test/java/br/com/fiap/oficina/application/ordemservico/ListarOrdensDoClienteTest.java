@@ -14,7 +14,7 @@ class ListarOrdensDoClienteTest {
 
     private final OrdemServicoRepositoryEmMemoria ordens = new OrdemServicoRepositoryEmMemoria();
     private final ListarOrdensDoCliente listar = new ListarOrdensDoCliente(ordens,
-            new CadastroDeVeiculosSoNormaliza());
+            new CadastroDeClientesSoNormaliza());
 
     private void abrir(String cpfCnpj, String placa, String instante) {
         ordens.salvar(OrdemServico.abrir(new VeiculoIdentificado(7L, cpfCnpj, placa), List.of(), List.of(), Instant.parse(instante)));

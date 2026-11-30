@@ -8,9 +8,11 @@ import br.com.fiap.oficina.domain.ordemservico.OrdemServico;
 import br.com.fiap.oficina.domain.ordemservico.OrdemServicoRepository;
 import br.com.fiap.oficina.domain.ordemservico.Servico;
 import br.com.fiap.oficina.domain.ordemservico.StatusOrdemServico;
+import br.com.fiap.oficina.domain.ordemservico.TempoMedioDeExecucao;
 import br.com.fiap.oficina.domain.ordemservico.VeiculoIdentificado;
 import br.com.fiap.oficina.infrastructure.TestcontainersConfig;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -149,7 +151,7 @@ class OrdemServicoRepositoryImplIT {
     }
 
     @Test
-    void listarFinalizadasIgnoraOutrosStatus() {
+    void tempoMedioDeExecucaoConsideraSoAsOrdensFinalizadasEEntregues() {
         OrdemServico emExecucao = ordemCompleta();
         emExecucao.aprovar(CONCLUSAO.plusSeconds(60));
         OrdemServico finalizada = ordemCompleta();
@@ -164,10 +166,22 @@ class OrdemServicoRepositoryImplIT {
         ordens.salvar(finalizada);
         ordens.salvar(entregue);
 
-        var lidas = ordens.listarFinalizadas();
+        TempoMedioDeExecucao tempoMedio = ordens.tempoMedioDeExecucao();
 
-        assertThat(lidas).extracting(OrdemServico::getStatus)
-                .containsExactlyInAnyOrder(StatusOrdemServico.FINALIZADA, StatusOrdemServico.ENTREGUE);
+        assertThat(tempoMedio.ordens()).isEqualTo(2);
+        assertThat(tempoMedio.media()).isEqualTo(Duration.ofMinutes(90));
+    }
+
+    @Test
+    void tempoMedioDeExecucaoSemOrdensFinalizadasNaoTemMedia() {
+        OrdemServico emExecucao = ordemCompleta();
+        emExecucao.aprovar(CONCLUSAO.plusSeconds(60));
+        ordens.salvar(emExecucao);
+
+        TempoMedioDeExecucao tempoMedio = ordens.tempoMedioDeExecucao();
+
+        assertThat(tempoMedio.ordens()).isZero();
+        assertThat(tempoMedio.media()).isNull();
     }
 
     @Test

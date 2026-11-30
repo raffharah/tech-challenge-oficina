@@ -49,6 +49,18 @@ class VeiculoTest {
     }
 
     @Test
+    void restaurarNaoRevalidaOAnoGravado() {
+        Veiculo restaurado = Veiculo.restaurar(3L, PLACA, "Fiat", "Uno", ANO_CORRENTE + 5, 7L);
+
+        assertThat(restaurado.getId()).isEqualTo(3L);
+        assertThat(restaurado.getAno()).isEqualTo(ANO_CORRENTE + 5);
+        assertThat(restaurado.getMarca()).isEqualTo("Fiat");
+        assertThat(restaurado.getModelo()).isEqualTo("Uno");
+        assertThat(restaurado.getPlaca()).isEqualTo(PLACA);
+        assertThat(restaurado.getClienteId()).isEqualTo(7L);
+    }
+
+    @Test
     void atualizarComAnoInvalidoRejeitado() {
         Veiculo veiculo = veiculo(2010);
 

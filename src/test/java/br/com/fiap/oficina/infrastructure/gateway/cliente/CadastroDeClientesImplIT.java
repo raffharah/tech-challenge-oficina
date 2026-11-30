@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import br.com.fiap.oficina.domain.DomainException;
 import br.com.fiap.oficina.domain.NaoEncontradoException;
-import br.com.fiap.oficina.domain.ordemservico.CadastroDeVeiculos;
+import br.com.fiap.oficina.domain.ordemservico.CadastroDeClientes;
 import br.com.fiap.oficina.domain.ordemservico.VeiculoIdentificado;
 import br.com.fiap.oficina.infrastructure.TestcontainersConfig;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,10 +17,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 @SpringBootTest
 @Import(TestcontainersConfig.class)
-class CadastroDeVeiculosImplIT {
+class CadastroDeClientesImplIT {
 
     @Autowired
-    CadastroDeVeiculos cadastro;
+    CadastroDeClientes cadastro;
 
     @Autowired
     JdbcTemplate jdbc;

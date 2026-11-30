@@ -14,6 +14,8 @@ spring:
   mail:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
 
 oficina:
   notificacao:
@@ -25,6 +27,27 @@ oficina:
     nome: ${OFICINA_USUARIO:funcionario}
     # BCrypt da senha de demonstração "oficina123"; sobrescreva com OFICINA_SENHA_HASH
     senha-hash: ${OFICINA_SENHA_HASH:{bcrypt}$2a$10$oUmJY8K0.vFuhGBjh5c1O.3.uSlSYeE8GOpk.aSHb794/kP96o/bm}
+
+server:
+  # No desligamento (docker stop, rollout no Kubernetes) termina as requisições em andamento
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+  health:
+    # E-mail fora do ar não tira a aplicação de rotação: a notificação só registra a falha em log (AD-012)
+    mail:
+      enabled: false
 
 springdoc:
   default-produces-media-type: application/json

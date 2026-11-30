@@ -30,7 +30,7 @@ class AprovarOrcamentoTest {
     private final Clock clock = Clock.fixed(AGORA, ZoneOffset.UTC);
 
     private AprovarOrcamento aprovar(EstoqueDeItensEmMemoria estoque) {
-        return new AprovarOrcamento(ordens, new CadastroDeVeiculosSoNormaliza(), estoque, notificacao, clock);
+        return new AprovarOrcamento(ordens, new CadastroDeClientesSoNormaliza(), estoque, notificacao, clock);
     }
 
     @Test
