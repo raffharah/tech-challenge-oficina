@@ -132,6 +132,17 @@ Também é possível empacotar a aplicação com `./mvnw package` e executar o J
 
 Os testes de integração sobem um PostgreSQL com Testcontainers e exigem Docker em execução. O JaCoCo gera o relatório em `target/site/jacoco/index.html`, e `./mvnw verify` falha se algum pacote de `domain` ou `application` ficar abaixo de 80% de cobertura de linhas.
 
+## Integração contínua (CI)
+
+O pipeline fica em [`.github/workflows/ci.yml`](.github/workflows/ci.yml) e roda no GitHub Actions a cada pull request para `main`, a cada push em `main` e sob demanda (aba **Actions** → **CI** → **Run workflow**).
+
+| Job | Depende de | O que faz |
+| --- | --- | --- |
+| Build e testes | — | Java 21 com cache do Maven; `./mvnw -B verify` (unitários, ArchUnit, integração com Testcontainers e cobertura mínima de 80%); publica os relatórios de teste e de cobertura como artefatos da execução, por 7 dias |
+| Build da imagem Docker | Build e testes | Constrói a imagem com o mesmo `Dockerfile` do Compose, reaproveitando camadas pelo cache do GitHub Actions. A imagem ainda não é publicada em registry |
+
+Um push novo na mesma branch cancela a execução anterior em andamento. Publicação da imagem, deploy no cluster Kubernetes, deploy do banco e aplicação dos manifestos entram como jobs seguintes, depois da imagem.
+
 ## API e autenticação
 
 Com a aplicação em execução:
@@ -193,6 +204,7 @@ O banco local se chama `oficina` (usuário e senha `oficina`), com schema `publi
 
 ```text
 .
+├── .github/workflows/ci.yml         # pipeline de CI (build, testes, imagem Docker)
 ├── Dockerfile                       # build multi-stage (JDK 21 → JRE 21)
 ├── docker-compose.yml               # postgres + migration + seed + app
 ├── docker/seed/seed.sql             # catálogo inicial da oficina
