@@ -211,7 +211,7 @@ O banco local se chama `oficina` (usuário e senha `oficina`), com schema `publi
 ```text
 .
 ├── .github/workflows/ci.yml         # pipeline de CI (build, testes, imagem Docker)
-├── Dockerfile                       # build multi-stage (JDK 21 → JRE 21), HEALTHCHECK
+├── Dockerfile                       # build multi-stage (Maven + JDK 21 → JRE 21), HEALTHCHECK
 ├── docker-compose.yml               # postgres + migration + seed + app
 ├── docker/seed/seed.sql             # catálogo inicial da oficina
 ├── docs/
