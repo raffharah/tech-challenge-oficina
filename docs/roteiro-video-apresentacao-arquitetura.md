@@ -74,7 +74,7 @@ infrastructure → application → domain
 
 Mostre na IDE os seguintes exemplos, conforme os componentes do modelo C4:
 
-- **`domain`:** `OrdemServico` representa o agregado de Ordens de Serviço, enquanto `CpfCnpj` e `Placa` são objetos de valor. A porta `CadastroDeVeiculos` corresponde ao gateway que resolve veículos e a porta `EstoqueDeItens` corresponde ao gateway de peças e insumos.
+- **`domain`:** `OrdemServico` representa o agregado de Ordens de Serviço, enquanto `CpfCnpj` e `Placa` são objetos de valor. A porta `CadastroDeClientes` corresponde ao gateway que resolve veículos e a porta `EstoqueDeItens` corresponde ao gateway de peças e insumos.
 - **`application`:** `AbrirOrdemServico` corresponde ao caso de uso de abertura da OS que o modelo chama de `Casos de uso de Ordens de Serviço`. Também podem ser mostrados `AprovarOrcamento` ou `BaixarItens`.
 - **`infrastructure` — controller:** `OrdemServicoController`, correspondente ao componente `OrdemServicoController` do modelo; ele recebe a abertura, o diagnóstico, o orçamento, a finalização e a entrega da OS.
 - **`infrastructure` — repository implementation:** `OrdemServicoRepositoryImpl`, correspondente ao componente `OrdemServicoRepositoryImpl e ServicoRepositoryImpl`; ele persiste ordens, serviços e histórico de status no PostgreSQL.

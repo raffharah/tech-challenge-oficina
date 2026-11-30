@@ -47,7 +47,7 @@
 - **Status**: active
 
 ### AD-006
-- **Decision**: Listagens de clientes e veículos são uma única operação paginada (`GET /clientes`, `GET /veiculos`) com filtro opcional por CPF/CNPJ ou placa; o filtro sem resultado responde 200 com página vazia. A busca com 404 continua nos casos de uso, usada pela porta `CadastroDeVeiculos` ao abrir a OS.
+- **Decision**: Listagens de clientes e veículos são uma única operação paginada (`GET /clientes`, `GET /veiculos`) com filtro opcional por CPF/CNPJ ou placa; o filtro sem resultado responde 200 com página vazia. A busca com 404 continua nos casos de uso, usada pela porta `CadastroDeClientes` ao abrir a OS.
 - **Reason**: A busca e a listagem dividiam o mesmo caminho via `params`; o OpenAPI não admite duas operações iguais e o springdoc as fundia, marcando o filtro como obrigatório no Swagger.
 - **Trade-off**: Quem filtrava por CPF/CNPJ ou placa e tratava 404 passa a tratar página vazia.
 - **Scope**: clientes-veiculos, ajustes-revisao.
@@ -103,13 +103,36 @@
 - **Date**: 2026-11-26
 - **Status**: active
 
+### AD-013
+- **Decision**: A porta `CadastroDeVeiculos` passa a se chamar `CadastroDeClientes` (e `CadastroDeVeiculosImpl` vira `CadastroDeClientesImpl`). A gravação, a notificação e a conversão em DTO dos casos de uso de status ficam em `RegistroDeMudancaDeStatus`.
+- **Reason**: Refatoração da fase 2 (Clean Code). A porta identifica cliente e veículo, normaliza o CPF/CNPJ e registra o e-mail do cliente; o nome antigo dizia só a primeira parte. Sete casos de uso repetiam `salvar` → `notificar` → `OrdemServicoDTO.de`.
+- **Trade-off**: As specs de features anteriores (`.specs/features/`) mantêm o nome antigo, como registro histórico; o código, as decisões e a documentação de `docs/` usam o nome novo.
+- **Scope**: refatoracao-conteinerizacao; `domain/ordemservico`, `application/ordemservico`, `infrastructure/gateway/cliente`.
+- **Date**: 2026-11-30
+- **Status**: active
+
+### AD-014
+- **Decision**: O tempo médio de execução é calculado no banco por `OrdemServicoRepository.tempoMedioDeExecucao()`, uma consulta que agrega o histórico de status: primeira entrada em `EM_EXECUCAO` até a primeira em `FINALIZADA` (AD-005). Substitui `listarFinalizadas()`, que carregava as OS na memória.
+- **Reason**: A fase 2 pede suportar grandes volumes de OS; carregar todas as finalizadas cresceria sem limite.
+- **Trade-off**: A regra do AD-005 aparece em dois lugares: em `OrdemServico.tempoDeExecucao()` e na consulta SQL. O `OrdemServicoRepositoryImplIT` cobre a consulta.
+- **Scope**: refatoracao-conteinerizacao; `infrastructure/db/ordemservico`.
+- **Date**: 2026-11-30
+- **Status**: active
+
+### AD-015
+- **Decision**: Spring Boot Actuator com só `health` exposto, público e sem detalhes, nos grupos `liveness` (estado da aplicação) e `readiness` (estado + banco). A saúde do e-mail fica de fora. A imagem declara `HEALTHCHECK` em `/actuator/health/liveness`, a JVM usa `-XX:MaxRAMPercentage=75` e o desligamento é gracioso.
+- **Reason**: O `HEALTHCHECK` resolve o achado `DS-0026` do Trivy, e as probes do Kubernetes precisam dessas rotas. E-mail fora do ar não deve tirar a aplicação de rotação, porque a falha de envio só vai para o log (AD-012).
+- **Trade-off**: Quem alcança a aplicação vê se ela está `UP`, sem mais nenhum detalhe. Liveness sem banco evita reiniciar pods quando só o banco cai.
+- **Scope**: refatoracao-conteinerizacao; `pom.xml`, `application.yml`, `SecurityConfig`, `Dockerfile`, `docker-compose.yml`.
+- **Date**: 2026-11-30
+- **Status**: active
+
 ## Handoff
 
-- **Feature**: fase 2, APIs: `listagem-priorizada`, `endpoint-decisao-orcamento`, `abertura-os-completa`, `notificacao-status`
-- **Phase / Task**: Specify concluído; design e tasks em revisão
-- **Completed**: specs das quatro features; AD-009 a AD-012
+- **Feature**: fase 2, tarefa 1: `refatoracao-conteinerizacao`
+- **Phase / Task**: Implementado; aguardando o `./mvnw verify` do CI (Docker local desligado, os `*IT` não rodaram localmente)
+- **Completed**: REF-01 a REF-05, CNT-01 a CNT-04; AD-013 a AD-015
 - **In-progress** (file:line): none
-- **Next step**: aprovar design e tasks; atualizar as Decisões do MVP em `docs/ddd/linguagem-ubiqua.md`; executar na ordem listagem → decisão → abertura → notificação
+- **Next step**: abrir PR de `refactor/tarefa-1`; depois, manifestos Kubernetes, Terraform e jobs de deploy no pipeline
 - **Blockers**: none
-- **Uncommitted files**: `docs/fase2-tech-challenge.md`, `AGENTS.md`, `.specs/STATE.md`, `.specs/features/{listagem-priorizada,endpoint-decisao-orcamento,abertura-os-completa,notificacao-status}/`
-- **Branch**: feature/api
+- **Branch**: refactor/tarefa-1

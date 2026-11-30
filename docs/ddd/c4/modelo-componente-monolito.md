@@ -1,6 +1,6 @@
 # Modelo C4 — Componentes da API
 
-A API é um monólito modular: cada contexto tem seus controllers, casos de uso e repositórios, e o contexto de Ordens de Serviço só acessa os outros dois por portas declaradas no próprio domínio (`CadastroDeVeiculos` e `EstoqueDeItens`). Essas regras de dependência são verificadas pelo [`ArquiteturaTest`](../../../src/test/java/br/com/fiap/oficina/ArquiteturaTest.java).
+A API é um monólito modular: cada contexto tem seus controllers, casos de uso e repositórios, e o contexto de Ordens de Serviço só acessa os outros dois por portas declaradas no próprio domínio (`CadastroDeClientes` e `EstoqueDeItens`). Essas regras de dependência são verificadas pelo [`ArquiteturaTest`](../../../src/test/java/br/com/fiap/oficina/ArquiteturaTest.java).
 
 ```mermaid
 ---
@@ -35,7 +35,7 @@ flowchart TB
             ctrl_portal["<b>ClienteOrdemServicoController</b><br/>[Componente: REST Controller]<br/>Lista as OS do titular, consulta andamento, aprova ou rejeita a OS com o CPF/CNPJ do titular"]
             uc_os["<b>Casos de uso de Ordens de Serviço</b><br/>[Componente: Application Services]<br/>Orquestra abertura, componentes, orçamento, execução, finalização e entrega da OS"]
             repo_os["<b>OrdemServicoRepositoryImpl e ServicoRepositoryImpl</b><br/>[Componente: Spring Data JPA]<br/>Persiste ordens, histórico de status, serviços e componentes da OS"]
-            gw_veiculos["<b>CadastroDeVeiculosImpl</b><br/>[Componente: Gateway]<br/>Implementa CadastroDeVeiculos e resolve o veículo associado à OS em outro contexto"]
+            gw_veiculos["<b>CadastroDeClientesImpl</b><br/>[Componente: Gateway]<br/>Implementa CadastroDeClientes: identifica cliente e veículo da OS e registra o e-mail do cliente no outro contexto"]
             gw_estoque["<b>EstoqueDeItensImpl</b><br/>[Componente: Gateway]<br/>Implementa EstoqueDeItens para cotar itens, verificar disponibilidade e registrar baixas"]
         end
 
@@ -94,6 +94,6 @@ flowchart TB
 
 - **Camadas:** controllers (`infrastructure/http`) chamam casos de uso (`application`), que aplicam as regras do domínio (`domain`) e persistem pelos repositórios (`infrastructure/db`). `application` e `domain` não dependem de Spring.
 - **Transação:** abre no controller, então aprovar o orçamento e dar baixa nos itens acontecem juntos ou não acontecem.
-- **Entre contextos:** a OS não conhece as classes de cliente nem de estoque. Ela declara as portas `CadastroDeVeiculos` e `EstoqueDeItens` no domínio, e os gateways em `infrastructure/gateway` as implementam chamando os casos de uso do outro contexto.
+- **Entre contextos:** a OS não conhece as classes de cliente nem de estoque. Ela declara as portas `CadastroDeClientes` e `EstoqueDeItens` no domínio, e os gateways em `infrastructure/gateway` as implementam chamando os casos de uso do outro contexto.
 - **Erros:** o `ErroHandler` (omitido no diagrama) converte as exceções de todas as camadas no formato padrão de erro da API.
 - **Cobrança e Faturamento:** contexto reservado, sem implementação no MVP.
