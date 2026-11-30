@@ -120,7 +120,7 @@
 - **Status**: active
 
 ### AD-015
-- **Decision**: Spring Boot Actuator com só `health` exposto, público e sem detalhes, nos grupos `liveness` (estado da aplicação) e `readiness` (estado + banco). A saúde do e-mail fica de fora. A imagem declara `HEALTHCHECK` em `/actuator/health/liveness`, a JVM usa `-XX:MaxRAMPercentage=75` e o desligamento é gracioso. O estágio de build usa `maven:3.9-eclipse-temurin-21` e roda `mvn`, sem baixar o Maven pelo wrapper: a troca da imagem `eclipse-temurin:21-jdk` quebrou esse download no build da imagem.
+- **Decision**: Spring Boot Actuator com só `health` exposto, público e sem detalhes, nos grupos `liveness` (estado da aplicação) e `readiness` (estado + banco). A saúde do e-mail fica de fora. A imagem declara `HEALTHCHECK` em `/actuator/health/liveness`, a JVM usa `-XX:MaxRAMPercentage=75` e o desligamento é gracioso. O estágio de build usa `maven:3.9-eclipse-temurin-21` e roda `mvn`, sem baixar o Maven pelo wrapper: uma falha passageira nesse download já derrubou o build da imagem no CI, e com o Maven pronto na imagem esse passo deixa de depender da rede.
 - **Reason**: O `HEALTHCHECK` resolve o achado `DS-0026` do Trivy, e as probes do Kubernetes precisam dessas rotas. E-mail fora do ar não deve tirar a aplicação de rotação, porque a falha de envio só vai para o log (AD-012).
 - **Trade-off**: Quem alcança a aplicação vê se ela está `UP`, sem mais nenhum detalhe. Liveness sem banco evita reiniciar pods quando só o banco cai.
 - **Scope**: refatoracao-conteinerizacao; `pom.xml`, `application.yml`, `SecurityConfig`, `Dockerfile`, `docker-compose.yml`.
