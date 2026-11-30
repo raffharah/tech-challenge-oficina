@@ -38,7 +38,7 @@ Camadas e direção de dependência: `infrastructure` → `application` → `dom
   - `http/`: `@RestController`, requests com `@Valid` (validação sintática), conversão request → DTO, `@RestControllerAdvice`.
   - `db/`: `@Entity`, Spring Data, `*RepositoryImpl` implementando o repositório do domínio e convertendo modelo ↔ entity.
   - `gateway/`: implementações das portas do domínio (e-mail, pagamento, nota fiscal, estoque).
-  - `config/`: `BeanConfig` registra os casos de uso como beans; segurança JWT; agendamentos.
+  - `config/`: um `*BeanConfig` por contexto registra os casos de uso como beans (`BeanConfig` guarda os comuns, como o `Clock`); segurança JWT; agendamentos.
 
 Regras de isolamento:
 
@@ -85,7 +85,7 @@ oficina-mecanica/
     │   │   │   ├── ItemDaOrdem.java         # objeto de valor
     │   │   │   ├── Orcamento.java           # objeto de valor
     │   │   │   ├── OrdemServicoRepository.java
-    │   │   │   ├── CadastroDeVeiculos.java  # porta para o contexto cliente
+    │   │   │   ├── CadastroDeClientes.java  # porta para o contexto cliente
     │   │   │   └── EstoqueDeItens.java      # porta para o contexto estoque
     │   │   ├── cobranca/                    # reservado, fora do MVP
     │   │   └── estoque/
@@ -113,10 +113,11 @@ oficina-mecanica/
     │       │       ├── OrdemServicoJpaRepository.java
     │       │       └── OrdemServicoRepositoryImpl.java
     │       ├── gateway/
-    │       │   ├── cliente/CadastroDeVeiculosImpl.java
+    │       │   ├── cliente/CadastroDeClientesImpl.java
     │       │   └── estoque/EstoqueDeItensImpl.java
     │       └── config/
-    │           ├── BeanConfig.java
+    │           ├── BeanConfig.java              # beans comuns (Clock)
+    │           ├── OrdemServicoBeanConfig.java  # casos de uso do contexto; um por contexto
     │           ├── OpenApiConfig.java
     │           └── SecurityConfig.java
     ├── main/resources/
