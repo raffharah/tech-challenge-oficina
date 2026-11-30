@@ -29,8 +29,8 @@ RECEBIDA → EM_DIAGNOSTICO → AGUARDANDO_APROVACAO → EM_EXECUCAO → FINALIZ
 | Iniciar o diagnóstico | `POST /ordens-servico/{id}/diagnostico` | `EM_DIAGNOSTICO` |
 | Incluir/remover serviços e itens | `POST`/`DELETE /ordens-servico/{id}/servicos` e `/itens` | `EM_DIAGNOSTICO` |
 | Gerar orçamento (serviços + itens) | `POST /ordens-servico/{id}/orcamento` | `AGUARDANDO_APROVACAO` |
-| Cliente aprova (baixa o estoque, tudo ou nada) | `POST /cliente/ordens-servico/{id}/aprovacao` com `{"cpfCnpj"}` do titular | `EM_EXECUCAO` |
-| Cliente rejeita | `POST /cliente/ordens-servico/{id}/rejeicao` com `{"cpfCnpj"}` do titular | `CANCELADA` |
+| Cliente aprova (baixa o estoque, tudo ou nada) | `POST /cliente/ordens-servico/{id}/decisao` com `{"cpfCnpj", "decisao": "APROVADO"}` | `EM_EXECUCAO` |
+| Cliente rejeita | `POST /cliente/ordens-servico/{id}/decisao` com `{"cpfCnpj", "decisao": "RECUSADO"}` | `CANCELADA` |
 | Finalizar os serviços | `POST /ordens-servico/{id}/finalizacao` | `FINALIZADA` |
 | Entregar o veículo | `POST /ordens-servico/{id}/entrega` | `ENTREGUE` |
 
@@ -79,11 +79,12 @@ O Compose sobe, nesta ordem:
 | `postgres` | `postgres:16-alpine` | Banco de dados, com volume `postgres-data` |
 | `migration` | `flyway/flyway:12.4.0-alpine` | Aplica as migrations de `src/main/resources/db/migration` e encerra |
 | `seed` | `postgres:16-alpine` | Executa `docker/seed/seed.sql` (catálogo da oficina) e encerra |
+| `mailpit` | `axllent/mailpit:v1.27` | Caixa de e-mail local: recebe os e-mails de mudança de status da OS (SMTP na 1025, interna) |
 | `app` | build do `Dockerfile` | API na porta 8080, iniciada após o seed; o Flyway da aplicação fica desligado, pois o schema é do serviço `migration` |
 
 O seed é idempotente: ao subir de novo, itens e serviços já existentes não são alterados, preservando o saldo movimentado pelo uso. Para recriar o banco do zero, use `docker compose down -v`.
 
-Variáveis opcionais (com padrão para demonstração): `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `APP_PORT` e `JWT_SEGREDO`.
+Variáveis opcionais (com padrão para demonstração): `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `APP_PORT`, `MAILPIT_PORT`, `JWT_SEGREDO` e `NOTIFICACAO_REMETENTE` (remetente dos e-mails de status).
 
 ### Catálogo inicial
 
@@ -149,6 +150,7 @@ Com a aplicação em execução:
 
 - Swagger UI: <http://localhost:8080/swagger-ui/index.html>
 - Especificação OpenAPI: <http://localhost:8080/v3/api-docs>
+- Caixa de e-mail (Mailpit): <http://localhost:8025>
 
 ### Obter o token
 
@@ -169,7 +171,7 @@ Envie o token retornado no cabeçalho `Authorization: Bearer <token>`. No Swagge
 | Acesso | Rotas |
 | --- | --- |
 | Público | `POST /autenticacao`, Swagger/OpenAPI |
-| Público (cliente da oficina) | `GET /cliente/ordens-servico?cpfCnpj=` (lista das próprias OS), `GET /cliente/ordens-servico/{id}?cpfCnpj=` (andamento), `POST /cliente/ordens-servico/{id}/aprovacao` e `POST /cliente/ordens-servico/{id}/rejeicao` (corpo `{"cpfCnpj": "..."}`) |
+| Público (cliente da oficina) | `GET /cliente/ordens-servico?cpfCnpj=` (lista das próprias OS), `GET /cliente/ordens-servico/{id}?cpfCnpj=` (andamento), `POST /cliente/ordens-servico/{id}/decisao` (corpo `{"cpfCnpj": "...", "decisao": "APROVADO" \| "RECUSADO"}`) |
 | JWT | `/clientes`, `/veiculos`, `/servicos`, `/itens` (CRUD e entradas de estoque), `/ordens-servico` (abertura, componentes, orçamento, finalização, entrega, listagem, detalhamento e `GET /ordens-servico/tempo-medio-execucao`) |
 
 O cliente final não é autenticado no MVP (decisão AD-001 em [`.specs/STATE.md`](.specs/STATE.md)). Em vez de login, as rotas do cliente exigem o número da OS e o CPF/CNPJ do titular; se não coincidirem, a resposta é a mesma de uma OS inexistente (404), sem revelar dados.
