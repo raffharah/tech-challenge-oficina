@@ -57,3 +57,27 @@ jobs:
           path: target/site/jacoco/
           if-no-files-found: ignore
           retention-days: 7
+
+  # Garante que a imagem compila; publicação no registry fica para quando a equipe escolher onde
+  imagem-docker:
+    name: Build da imagem Docker
+    needs: build-e-testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      # Mesmo Dockerfile do docker-compose; o cache do GitHub Actions reaproveita as camadas
+      # (dependências do Maven) entre execuções
+      - name: Build da imagem
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: false
+          tags: oficina-mecanica:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
