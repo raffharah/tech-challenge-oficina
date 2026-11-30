@@ -54,6 +54,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-mail</artifactId>
         </dependency>
+        <!-- Saúde para o HEALTHCHECK da imagem e as probes do Kubernetes -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
         <!-- JWT: Spring Security assina e valida o token (Nimbus), sem biblioteca extra -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
