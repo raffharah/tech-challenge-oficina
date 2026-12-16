@@ -55,7 +55,7 @@ oficina-mecanica/
 ├── pom.xml
 ├── Dockerfile
 ├── docker-compose.yml                      # PostgreSQL + migration + seed + aplicação
-├── docker/seed/seed.sql                    # catálogo inicial da oficina
+├── docker/seed/                            # base inicial: 01_item_estoque, 02_servico, 03_cliente, 04_veiculo
 ├── docs/
 │   ├── fase1-tech-challenge.md
 │   ├── fase2-tech-challenge.md

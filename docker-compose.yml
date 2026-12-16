@@ -29,10 +29,12 @@ services:
       postgres:
         condition: service_healthy
 
-  # Popula o catálogo da oficina (peças, insumos e serviços); idempotente
+  # Popula catálogo (peças, insumos e serviços), clientes e veículos; idempotente, em uma transação
   seed:
     image: postgres:16-alpine
-    command: ["psql", "-v", "ON_ERROR_STOP=1", "-f", "/seed/seed.sql"]
+    command: ["psql", "-v", "ON_ERROR_STOP=1", "-1",
+              "-f", "/seed/01_item_estoque.sql", "-f", "/seed/02_servico.sql",
+              "-f", "/seed/03_cliente.sql", "-f", "/seed/04_veiculo.sql"]
     environment:
       PGHOST: postgres
       PGDATABASE: ${DB_NAME:-oficina}

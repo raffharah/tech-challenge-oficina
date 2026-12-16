@@ -78,17 +78,17 @@ O Compose sobe, nesta ordem:
 | --- | --- | --- |
 | `postgres` | `postgres:16-alpine` | Banco de dados, com volume `postgres-data` |
 | `migration` | `flyway/flyway:12.4.0-alpine` | Aplica as migrations de `src/main/resources/db/migration` e encerra |
-| `seed` | `postgres:16-alpine` | Executa `docker/seed/seed.sql` (catálogo da oficina) e encerra |
+| `seed` | `postgres:16-alpine` | Executa os arquivos de `docker/seed/` (catálogo, clientes e veículos) em uma transação e encerra |
 | `mailpit` | `axllent/mailpit:v1.27` | Caixa de e-mail local: recebe os e-mails de mudança de status da OS (SMTP na 1025, interna) |
 | `app` | build do `Dockerfile` | API na porta 8080, iniciada após o seed; o Flyway da aplicação fica desligado, pois o schema é do serviço `migration` |
 
-O seed é idempotente: ao subir de novo, itens e serviços já existentes não são alterados, preservando o saldo movimentado pelo uso. Para recriar o banco do zero, use `docker compose down -v`.
+O seed é idempotente: ao subir de novo, itens, serviços, clientes e veículos já existentes não são alterados, preservando o saldo movimentado pelo uso e o e-mail gravado na abertura da OS. Para recriar o banco do zero, use `docker compose down -v`.
 
 Variáveis opcionais (com padrão para demonstração): `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `APP_PORT`, `MAILPIT_PORT`, `JWT_SEGREDO` e `NOTIFICACAO_REMETENTE` (remetente dos e-mails de status).
 
 ### Catálogo inicial
 
-O seed cadastra 16 itens de estoque (peças e insumos) e 4 serviços. O valor padrão do serviço corresponde à mão de obra; peças e insumos são incluídos na OS separadamente. O kit sugerido de cada serviço está abaixo e comentado em `docker/seed/seed.sql`:
+O seed cadastra 16 itens de estoque (peças e insumos) e 4 serviços. O valor padrão do serviço corresponde à mão de obra; peças e insumos são incluídos na OS separadamente. O kit sugerido de cada serviço está abaixo e comentado em `docker/seed/01_item_estoque.sql`:
 
 | Serviço | Mão de obra | Kit sugerido |
 | --- | --- | --- |
@@ -97,7 +97,16 @@ O seed cadastra 16 itens de estoque (peças e insumos) e 4 serviços. O valor pa
 | Substituição da correia dentada e bomba d'água | R$ 380,00 | `PEC-KIT-CORREIA-DENTADA` ×1, `PEC-BOMBA-DAGUA` ×1, `INS-ADITIVO-RADIADOR-1L` ×2 |
 | Revisão do sistema de ignição e admissão | R$ 150,00 | `PEC-VELA-IGNICAO-IRIDIO` ×4, `PEC-CABO-VELA-JOGO` ×1, `PEC-FILTRO-AR-MOTOR` ×1, `INS-LIMPA-TBI-300ML` ×1 |
 
-Também há insumos de uso geral: `INS-GRAXA-LITIO-500G` e `INS-DESENGRIPANTE-300ML`. Clientes e veículos não fazem parte do seed e são cadastrados pela API.
+Também há insumos de uso geral: `INS-GRAXA-LITIO-500G` e `INS-DESENGRIPANTE-300ML`. Clientes e veículos de demonstração (`docker/seed/03_cliente.sql` e `04_veiculo.sql`), prontos para abrir OS e receber os e-mails de status no Mailpit:
+
+| Cliente | CPF/CNPJ | E-mail | Veículos |
+| --- | --- | --- | --- |
+| Carlos Andrade | `529.982.247-25` | `carlos.andrade@email.com` | `BRA2E19` Volkswagen Gol 1.0 2019 |
+| Mariana Souza | `390.533.447-05` | `mariana.souza@email.com` | `ABC1234` Fiat Uno 2012, `RIO2A18` Honda Civic 2021 |
+| Transportes Rápido Ltda | `11.222.333/0001-81` | `frota@rapido.com.br` | `QRS4F56` Mercedes-Benz Sprinter 2020 |
+| João Lima | `123.456.789-09` | sem e-mail (a abertura grava o informado) | `DEF5678` Chevrolet Onix 2016 |
+
+O CPF `111.444.777-35` é válido e não está cadastrado, para testar cliente inexistente.
 
 ## Como executar sem Docker
 
@@ -113,7 +122,7 @@ No Windows, use:
 .\mvnw.cmd spring-boot:run
 ```
 
-Também é possível empacotar a aplicação com `./mvnw package` e executar o JAR gerado em `target/`. Nesse modo o seed não é aplicado; rode `docker/seed/seed.sql` com `psql` se quiser o catálogo inicial.
+Também é possível empacotar a aplicação com `./mvnw package` e executar o JAR gerado em `target/`. Nesse modo o seed não é aplicado; rode os arquivos de `docker/seed/` em ordem com `psql` se quiser a base inicial.
 
 ## Testes
 
@@ -209,7 +218,7 @@ O banco local se chama `oficina` (usuário e senha `oficina`), com schema `publi
 ├── .github/workflows/ci.yml         # pipeline de CI (build, testes, imagem Docker)
 ├── Dockerfile                       # build multi-stage (JDK 21 → JRE 21)
 ├── docker-compose.yml               # postgres + migration + seed + app
-├── docker/seed/seed.sql             # catálogo inicial da oficina
+├── docker/seed/                     # base inicial: itens, serviços, clientes e veículos
 ├── docs/
 │   ├── fase1-tech-challenge.md      # enunciado
 │   └── ddd/
