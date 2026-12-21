@@ -113,7 +113,7 @@ class OrdemServicoRepositoryImplIT {
     }
 
     @Test
-    void listaPorPrioridadeDeStatusSemFinalizadasEEntreguesPaginado() {
+    void listaPorPrioridadeDeStatusSoAsOrdensEmAndamentoPaginado() {
         VeiculoIdentificado veiculo = new VeiculoIdentificado(1L, "52998224725", "ABC1D23");
         Instant t = ABERTURA;
         OrdemServico recebida = ordens.salvar(OrdemServico.abrir(veiculo, List.of(), List.of(), t));
@@ -143,11 +143,11 @@ class OrdemServicoRepositoryImplIT {
         var primeira = ordens.listarPorPrioridade(0, 4);
         var segunda = ordens.listarPorPrioridade(1, 4);
 
-        assertThat(primeira.total()).isEqualTo(7);
+        assertThat(primeira.total()).isEqualTo(6);
         assertThat(primeira.itens()).extracting(OrdemServico::getId).containsExactly(
                 execucao.getId(), aguardando.getId(), diagnostico.getId(), recebida.getId());
         assertThat(segunda.itens()).extracting(OrdemServico::getId).containsExactly(
-                recebidaNova.getId(), recebidaMesmaData.getId(), cancelada.getId());
+                recebidaNova.getId(), recebidaMesmaData.getId());
     }
 
     @Test

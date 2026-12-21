@@ -52,7 +52,7 @@ class ConsultaClienteIT {
     private int abrir(String instante) throws Exception {
         em(instante);
         String corpo = mvc.perform(post("/ordens-servico").with(jwt()).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"cpfCnpj\":\"52998224725\",\"email\":\"maria@oficina.com\",\"placa\":\"ABC1D23\",\"servicos\":[1],\"itens\":[{\"itemId\":1,\"quantidade\":1}]}"))
+                        .content("{\"cliente\":{\"nome\":\"Cliente\",\"cpfCnpj\":\"52998224725\",\"email\":\"maria@oficina.com\"},\"veiculo\":{\"placa\":\"ABC1D23\",\"marca\":\"Fiat\",\"modelo\":\"Uno\",\"ano\":2020},\"servicos\":[1],\"itens\":[{\"itemId\":1,\"quantidade\":1}]}"))
                 .andReturn().getResponse().getContentAsString();
         return JsonPath.read(corpo, "$.id");
     }
@@ -118,7 +118,7 @@ class ConsultaClienteIT {
         int primeira = abrir("2026-01-10T10:00:00Z");
         em("2026-01-11T10:00:00Z");
         mvc.perform(post("/ordens-servico").with(jwt()).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"cpfCnpj\":\"11144477735\",\"email\":\"joao@oficina.com\",\"placa\":\"XYZ9K88\",\"servicos\":[1],\"itens\":[{\"itemId\":1,\"quantidade\":1}]}")).andExpect(status().isCreated());
+                .content("{\"cliente\":{\"nome\":\"Cliente\",\"cpfCnpj\":\"11144477735\",\"email\":\"joao@oficina.com\"},\"veiculo\":{\"placa\":\"XYZ9K88\",\"marca\":\"Fiat\",\"modelo\":\"Uno\",\"ano\":2020},\"servicos\":[1],\"itens\":[{\"itemId\":1,\"quantidade\":1}]}")).andExpect(status().isCreated());
         int segunda = abrir("2026-01-12T10:00:00Z");
         orcar(segunda, "2026-01-12T11:00:00Z");
 

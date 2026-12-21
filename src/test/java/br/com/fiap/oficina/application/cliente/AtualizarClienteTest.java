@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import br.com.fiap.oficina.domain.NaoEncontradoException;
+import br.com.fiap.oficina.domain.cliente.Cliente;
+import br.com.fiap.oficina.domain.cliente.Email;
 import org.junit.jupiter.api.Test;
 
 class AtualizarClienteTest {
@@ -25,7 +27,9 @@ class AtualizarClienteTest {
     @Test
     void renomearMantemEmail() {
         ClienteDTO criado = new CadastrarCliente(clientes).executar(new CadastrarClienteDTO("Maria", "52998224725"));
-        new RegistrarEmailDoCliente(clientes).executar("52998224725", "maria@oficina.com");
+        Cliente cliente = clientes.buscarPorId(criado.id()).orElseThrow();
+        cliente.registrarEmail(new Email("maria@oficina.com"));
+        clientes.salvar(cliente);
 
         ClienteDTO dto = atualizar.executar(new AtualizarClienteDTO(criado.id(), "Maria Silva"));
 

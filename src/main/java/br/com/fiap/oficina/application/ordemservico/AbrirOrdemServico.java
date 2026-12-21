@@ -31,10 +31,11 @@ public class AbrirOrdemServico {
     }
 
     public OrdemServicoDTO executar(AbrirOrdemServicoDTO dto) {
-        VeiculoIdentificado veiculo = clientes.identificar(dto.cpfCnpj(), dto.placa());
-        OrdemServico ordem = OrdemServico.abrir(veiculo, servicosSolicitados(dto), itensSolicitados(dto),
-                clock.instant());
-        clientes.registrarEmail(dto.cpfCnpj(), dto.email());
+        // Serviços e itens primeiro: catálogo inexistente falha antes de cadastrar cliente ou veículo
+        List<Servico> servicosSolicitados = servicosSolicitados(dto);
+        List<ItemSolicitado> itensSolicitados = itensSolicitados(dto);
+        VeiculoIdentificado veiculo = clientes.identificarOuCadastrar(dto.cliente(), dto.veiculo());
+        OrdemServico ordem = OrdemServico.abrir(veiculo, servicosSolicitados, itensSolicitados, clock.instant());
         return registro.registrar(ordem);
     }
 
