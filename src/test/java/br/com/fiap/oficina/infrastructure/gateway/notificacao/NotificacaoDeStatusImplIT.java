@@ -69,7 +69,7 @@ class NotificacaoDeStatusImplIT {
 
     private void abrir(int quantidade) throws Exception {
         String corpo = mvc.perform(post("/ordens-servico").with(jwt()).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"cpfCnpj\":\"52998224725\",\"email\":\"maria@oficina.com\",\"placa\":\"ABC1D23\","
+                        .content("{\"cliente\":{\"nome\":\"Cliente\",\"cpfCnpj\":\"52998224725\",\"email\":\"maria@oficina.com\"},\"veiculo\":{\"placa\":\"ABC1D23\",\"marca\":\"Fiat\",\"modelo\":\"Uno\",\"ano\":2020},"
                                 + "\"servicos\":[1],\"itens\":[{\"itemId\":1,\"quantidade\":" + quantidade + "}]}"))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         ordemId = JsonPath.read(corpo, "$.id");

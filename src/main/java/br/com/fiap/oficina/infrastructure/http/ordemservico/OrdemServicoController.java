@@ -17,6 +17,8 @@ import br.com.fiap.oficina.application.ordemservico.RemoverItemDaOrdem;
 import br.com.fiap.oficina.application.ordemservico.RemoverServicoDaOrdem;
 import br.com.fiap.oficina.application.ordemservico.TempoMedioExecucaoDTO;
 import br.com.fiap.oficina.domain.Pagina;
+import br.com.fiap.oficina.domain.ordemservico.DadosDoCliente;
+import br.com.fiap.oficina.domain.ordemservico.DadosDoVeiculo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -76,22 +78,26 @@ public class OrdemServicoController {
     }
 
     @Operation(summary = "Abrir OS", description = """
-            Abre a OS para o veículo do cliente, identificados pelo CPF/CNPJ e pela placa já cadastrados, \
-            com os serviços e itens solicitados, e grava o e-mail informado no cliente. A OS nasce `RECEBIDA`; \
-            o diagnóstico começa em `POST /ordens-servico/{id}/diagnostico`.""")
+            Abre a OS com os dados do cliente, do veículo, dos serviços e das peças e insumos solicitados, \
+            e devolve o número da OS (`id`). Cliente e veículo são localizados pelo CPF/CNPJ e pela placa; \
+            o que não existir é cadastrado com os dados enviados, e o que existir mantém o cadastro, exceto o \
+            e-mail, que é gravado ou substituído. A OS nasce `RECEBIDA`; o diagnóstico começa em \
+            `POST /ordens-servico/{id}/diagnostico`. Qualquer erro desfaz tudo, inclusive os cadastros.""")
     @ApiResponse(responseCode = "201", description = "OS aberta com status `RECEBIDA`.")
     @ApiResponse(responseCode = "400", description = "Campo obrigatório ausente ou lista vazia.")
-    @ApiResponse(responseCode = "404", description = """
-            `CLIENTE_NAO_ENCONTRADO`, `VEICULO_NAO_ENCONTRADO`, `SERVICO_NAO_ENCONTRADO` ou \
-            `ITEM_NAO_ENCONTRADO`.""")
+    @ApiResponse(responseCode = "404", description = "`SERVICO_NAO_ENCONTRADO` ou `ITEM_NAO_ENCONTRADO`.")
     @ApiResponse(responseCode = "422", description = """
-            `CPF_CNPJ_INVALIDO`, `PLACA_INVALIDA`, `EMAIL_INVALIDO`, `QUANTIDADE_INVALIDA`, \
-            `SERVICO_JA_INCLUIDO` ou `VEICULO_DE_OUTRO_CLIENTE`.""")
+            `CPF_CNPJ_INVALIDO`, `PLACA_INVALIDA`, `EMAIL_INVALIDO`, `NOME_OBRIGATORIO`, `VEICULO_INVALIDO`, \
+            `ANO_VEICULO_INVALIDO`, `QUANTIDADE_INVALIDA`, `SERVICO_JA_INCLUIDO` ou `VEICULO_DE_OUTRO_CLIENTE`.""")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
     OrdemServicoDTO abrir(@Valid @RequestBody AbrirOrdemServicoRequest request) {
-        return abrir.executar(new AbrirOrdemServicoDTO(request.cpfCnpj(), request.email(), request.placa(),
+        AbrirOrdemServicoRequest.ClienteRequest cliente = request.cliente();
+        AbrirOrdemServicoRequest.VeiculoRequest veiculo = request.veiculo();
+        return abrir.executar(new AbrirOrdemServicoDTO(
+                new DadosDoCliente(cliente.nome(), cliente.cpfCnpj(), cliente.email()),
+                new DadosDoVeiculo(veiculo.placa(), veiculo.marca(), veiculo.modelo(), veiculo.ano()),
                 request.servicos(),
                 request.itens().stream()
                         .map(i -> new AbrirOrdemServicoDTO.ItemSolicitadoDTO(i.itemId(), i.quantidade())).toList()));
@@ -201,8 +207,9 @@ public class OrdemServicoController {
 
     @Operation(summary = "Listar OS", description = """
             Lista as OS em andamento em páginas, com status, total e data de abertura. Ordem: `EM_EXECUCAO`, \
-            `AGUARDANDO_APROVACAO`, `EM_DIAGNOSTICO`, `RECEBIDA`, `CANCELADA`; no mesmo status, a mais antiga primeiro. \
-            Omite `FINALIZADA` e `ENTREGUE`, que seguem acessíveis em `GET /ordens-servico/{id}`.""")
+            `AGUARDANDO_APROVACAO`, `EM_DIAGNOSTICO`, `RECEBIDA`; no mesmo status, a mais antiga primeiro. \
+            Omite `FINALIZADA`, `ENTREGUE` e `CANCELADA` sem apagá-las: seguem acessíveis em \
+            `GET /ordens-servico/{id}`.""")
     @ApiResponse(responseCode = "200", description = "Página com o resumo das OS.")
     @GetMapping
     @Transactional(readOnly = true)

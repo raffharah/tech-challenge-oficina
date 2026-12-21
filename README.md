@@ -25,7 +25,7 @@ RECEBIDA → EM_DIAGNOSTICO → AGUARDANDO_APROVACAO → EM_EXECUCAO → FINALIZ
 
 | Ação | Endpoint | Status resultante |
 | --- | --- | --- |
-| Abrir OS com CPF/CNPJ e placa | `POST /ordens-servico` | `RECEBIDA` |
+| Abrir OS com dados do cliente, do veículo, serviços e peças (cadastra cliente e veículo novos) | `POST /ordens-servico` | `RECEBIDA` |
 | Iniciar o diagnóstico | `POST /ordens-servico/{id}/diagnostico` | `EM_DIAGNOSTICO` |
 | Incluir/remover serviços e itens | `POST`/`DELETE /ordens-servico/{id}/servicos` e `/itens` | `EM_DIAGNOSTICO` |
 | Gerar orçamento (serviços + itens) | `POST /ordens-servico/{id}/orcamento` | `AGUARDANDO_APROVACAO` |
@@ -197,7 +197,7 @@ Todas as respostas de erro seguem o formato `{"codigo", "mensagem", "campos", "d
 | --- | --- |
 | 400 | Requisição inválida: campo obrigatório, JSON malformado, parâmetro de tipo inválido |
 | 401 | Token ausente ou inválido |
-| 404 | Recurso ou rota inexistente, seja o do caminho (`/ordens-servico/99`) ou o referenciado no corpo (`clienteId`, `servicoId`, `itemId`, CPF/CNPJ e placa na abertura da OS) |
+| 404 | Recurso ou rota inexistente, seja o do caminho (`/ordens-servico/99`) ou o referenciado no corpo (`clienteId`, `servicoId`, `itemId`, serviços e itens na abertura da OS) |
 | 405 / 415 | Método HTTP ou tipo de conteúdo não suportado |
 | 409 | Conflito: CPF/CNPJ, placa, SKU ou nome de serviço duplicado; remoção de registro em uso |
 | 422 | Regra de negócio: CPF/CNPJ ou placa inválidos, transição de status inválida, saldo insuficiente |

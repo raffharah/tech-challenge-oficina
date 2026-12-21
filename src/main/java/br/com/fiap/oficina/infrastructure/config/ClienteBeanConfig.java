@@ -6,7 +6,7 @@ import br.com.fiap.oficina.application.cliente.CadastrarCliente;
 import br.com.fiap.oficina.application.cliente.CadastrarVeiculo;
 import br.com.fiap.oficina.application.cliente.ConsultarClientes;
 import br.com.fiap.oficina.application.cliente.ConsultarVeiculos;
-import br.com.fiap.oficina.application.cliente.RegistrarEmailDoCliente;
+import br.com.fiap.oficina.application.cliente.IdentificarClienteEVeiculo;
 import br.com.fiap.oficina.application.cliente.RemoverCliente;
 import br.com.fiap.oficina.application.cliente.RemoverVeiculo;
 import br.com.fiap.oficina.domain.cliente.ClienteRepository;
@@ -35,8 +35,9 @@ public class ClienteBeanConfig {
     }
 
     @Bean
-    RegistrarEmailDoCliente registrarEmailDoCliente(ClienteRepository clientes) {
-        return new RegistrarEmailDoCliente(clientes);
+    IdentificarClienteEVeiculo identificarClienteEVeiculo(ClienteRepository clientes, VeiculoRepository veiculos,
+            Clock clock) {
+        return new IdentificarClienteEVeiculo(clientes, veiculos, clock);
     }
 
     @Bean

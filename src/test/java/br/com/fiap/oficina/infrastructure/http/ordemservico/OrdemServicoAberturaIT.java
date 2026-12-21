@@ -44,9 +44,14 @@ class OrdemServicoAberturaIT {
     }
 
     private String corpo(String cpfCnpj, String email, String placa, String servicos, String itens) {
-        return "{\"cpfCnpj\":\"%s\",\"email\":\"%s\",\"placa\":\"%s\",\"servicos\":%s,\"itens\":%s}"
-                .formatted(cpfCnpj, email, placa, servicos, itens);
+        return ("{\"cliente\":{\"nome\":\"Maria\",\"cpfCnpj\":\"%s\",\"email\":\"%s\"},"
+                + "\"veiculo\":{\"placa\":\"%s\",\"marca\":\"Fiat\",\"modelo\":\"Uno\",\"ano\":2020},"
+                + "\"servicos\":%s,\"itens\":%s}").formatted(cpfCnpj, email, placa, servicos, itens);
     }
+
+    private static final String CLIENTE = "\"cliente\":{\"nome\":\"Maria\",\"cpfCnpj\":\"52998224725\",\"email\":\"a@b.com\"}";
+    private static final String VEICULO = "\"veiculo\":{\"placa\":\"ABC1D23\",\"marca\":\"Fiat\",\"modelo\":\"Uno\",\"ano\":2020}";
+    private static final String COMPONENTES = "\"servicos\":[1],\"itens\":[{\"itemId\":1,\"quantidade\":1}]";
 
     private String emailDoCliente() {
         return jdbc.queryForObject("select email from cliente where id = 1", String.class);
@@ -124,10 +129,15 @@ class OrdemServicoAberturaIT {
     @Test
     void corpoIncompletoRetorna400() throws Exception {
         for (String corpo : new String[] {
-                "{\"cpfCnpj\":\"52998224725\",\"placa\":\"ABC1D23\",\"servicos\":[1],\"itens\":[{\"itemId\":1,\"quantidade\":1}]}",
-                "{\"cpfCnpj\":\"52998224725\",\"email\":\"a@b.com\",\"placa\":\"ABC1D23\",\"servicos\":[],\"itens\":[{\"itemId\":1,\"quantidade\":1}]}",
-                "{\"cpfCnpj\":\"52998224725\",\"email\":\"a@b.com\",\"placa\":\"ABC1D23\",\"servicos\":[1]}",
-                "{\"cpfCnpj\":\"52998224725\",\"email\":\"a@b.com\",\"placa\":\"ABC1D23\",\"servicos\":[1],\"itens\":[null]}"}) {
+                "{" + VEICULO + "," + COMPONENTES + "}",
+                "{" + CLIENTE + "," + COMPONENTES + "}",
+                "{\"cliente\":{\"cpfCnpj\":\"52998224725\",\"email\":\"a@b.com\"}," + VEICULO + "," + COMPONENTES + "}",
+                "{\"cliente\":{\"nome\":\"Maria\",\"cpfCnpj\":\"52998224725\"}," + VEICULO + "," + COMPONENTES + "}",
+                "{" + CLIENTE + ",\"veiculo\":{\"placa\":\"ABC1D23\",\"modelo\":\"Uno\",\"ano\":2020}," + COMPONENTES + "}",
+                "{" + CLIENTE + ",\"veiculo\":{\"placa\":\"ABC1D23\",\"marca\":\"Fiat\",\"modelo\":\"Uno\"}," + COMPONENTES + "}",
+                "{" + CLIENTE + "," + VEICULO + ",\"servicos\":[],\"itens\":[{\"itemId\":1,\"quantidade\":1}]}",
+                "{" + CLIENTE + "," + VEICULO + ",\"servicos\":[1]}",
+                "{" + CLIENTE + "," + VEICULO + ",\"servicos\":[1],\"itens\":[null]}"}) {
             mvc.perform(post("/ordens-servico").with(jwt()).contentType(MediaType.APPLICATION_JSON).content(corpo))
                     .andExpect(status().isBadRequest());
         }
@@ -198,13 +208,49 @@ class OrdemServicoAberturaIT {
     }
 
     @Test
-    void clienteOuVeiculoInexistenteRetorna404() throws Exception {
+    void clienteEVeiculoSemCadastroSaoCadastradosNaAbertura() throws Exception {
         mvc.perform(post("/ordens-servico").with(jwt()).contentType(MediaType.APPLICATION_JSON)
-                        .content(corpo("39053344705", "ABC1D23")))
-                .andExpect(status().isNotFound());
+                        .content(("{\"cliente\":{\"nome\":\"Ana Lima\",\"cpfCnpj\":\"390.533.447-05\","
+                                + "\"email\":\"ana@oficina.com\"},\"veiculo\":{\"placa\":\"bra-2e19\","
+                                + "\"marca\":\"Volkswagen\",\"modelo\":\"Gol\",\"ano\":2019},%s}")
+                                .formatted(COMPONENTES)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.cpfCnpj").value("39053344705"))
+                .andExpect(jsonPath("$.placa").value("BRA2E19"));
+
+        assertThat(jdbc.queryForMap("select nome, email from cliente where cpf_cnpj = '39053344705'"))
+                .containsEntry("nome", "Ana Lima").containsEntry("email", "ana@oficina.com");
+        assertThat(jdbc.queryForMap("""
+                select v.marca, v.modelo, v.ano from veiculo v join cliente c on c.id = v.cliente_id
+                where v.placa = 'BRA2E19' and c.cpf_cnpj = '39053344705'"""))
+                .containsEntry("marca", "Volkswagen").containsEntry("modelo", "Gol").containsEntry("ano", 2019);
+    }
+
+    @Test
+    void clienteExistenteMantemNomeEGanhaVeiculoNovo() throws Exception {
         mvc.perform(post("/ordens-servico").with(jwt()).contentType(MediaType.APPLICATION_JSON)
                         .content(corpo("52998224725", "ZZZ9Z99")))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isCreated());
+
+        assertThat(jdbc.queryForObject("select nome from cliente where id = 1", String.class)).isEqualTo("Maria");
+        assertThat(jdbc.queryForObject("select cliente_id from veiculo where placa = 'ZZZ9Z99'", Long.class))
+                .isEqualTo(1L);
+        assertThat(jdbc.queryForObject("select count(*) from cliente", Integer.class)).isEqualTo(2);
+    }
+
+    @Test
+    void falhaDepoisDoCadastroNaoDeixaClienteNemVeiculo() throws Exception {
+        mvc.perform(post("/ordens-servico").with(jwt()).contentType(MediaType.APPLICATION_JSON)
+                        .content(corpo("39053344705", "novo@oficina.com", "BRA2E19", "[1]",
+                                "[{\"itemId\":1,\"quantidade\":0}]")))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("QUANTIDADE_INVALIDA"));
+
+        assertThat(jdbc.queryForObject("select count(*) from cliente where cpf_cnpj = '39053344705'", Integer.class))
+                .isZero();
+        assertThat(jdbc.queryForObject("select count(*) from veiculo where placa = 'BRA2E19'", Integer.class))
+                .isZero();
     }
 
     @Test

@@ -9,20 +9,24 @@ interface OrdemServicoJpaRepository extends JpaRepository<OrdemServicoEntity, Lo
 
     Page<OrdemServicoEntity> findByCpfCnpj(String cpfCnpj, Pageable pageable);
 
+    // Só as OS em andamento: finalizadas, entregues e canceladas saem da listagem, sem apagar nada
     @Query(value = """
             select o from OrdemServicoEntity o
-            where o.status not in (br.com.fiap.oficina.domain.ordemservico.StatusOrdemServico.FINALIZADA,
-                                   br.com.fiap.oficina.domain.ordemservico.StatusOrdemServico.ENTREGUE)
+            where o.status in (br.com.fiap.oficina.domain.ordemservico.StatusOrdemServico.EM_EXECUCAO,
+                               br.com.fiap.oficina.domain.ordemservico.StatusOrdemServico.AGUARDANDO_APROVACAO,
+                               br.com.fiap.oficina.domain.ordemservico.StatusOrdemServico.EM_DIAGNOSTICO,
+                               br.com.fiap.oficina.domain.ordemservico.StatusOrdemServico.RECEBIDA)
             order by case o.status
                 when br.com.fiap.oficina.domain.ordemservico.StatusOrdemServico.EM_EXECUCAO then 0
                 when br.com.fiap.oficina.domain.ordemservico.StatusOrdemServico.AGUARDANDO_APROVACAO then 1
                 when br.com.fiap.oficina.domain.ordemservico.StatusOrdemServico.EM_DIAGNOSTICO then 2
-                when br.com.fiap.oficina.domain.ordemservico.StatusOrdemServico.RECEBIDA then 3
-                else 4 end, o.abertaEm, o.id""",
+                else 3 end, o.abertaEm, o.id""",
             countQuery = """
             select count(o) from OrdemServicoEntity o
-            where o.status not in (br.com.fiap.oficina.domain.ordemservico.StatusOrdemServico.FINALIZADA,
-                                   br.com.fiap.oficina.domain.ordemservico.StatusOrdemServico.ENTREGUE)""")
+            where o.status in (br.com.fiap.oficina.domain.ordemservico.StatusOrdemServico.EM_EXECUCAO,
+                               br.com.fiap.oficina.domain.ordemservico.StatusOrdemServico.AGUARDANDO_APROVACAO,
+                               br.com.fiap.oficina.domain.ordemservico.StatusOrdemServico.EM_DIAGNOSTICO,
+                               br.com.fiap.oficina.domain.ordemservico.StatusOrdemServico.RECEBIDA)""")
     Page<OrdemServicoEntity> listarPorPrioridade(Pageable pageable);
 
     // AD-005: da primeira entrada em EM_EXECUCAO até a primeira em FINALIZADA, lidas do histórico

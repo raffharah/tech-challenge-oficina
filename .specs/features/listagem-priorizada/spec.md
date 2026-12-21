@@ -9,6 +9,7 @@ A fase 2 exige que a listagem de OS da oficina mostre primeiro o que está em an
 - [x] LST-01: listagem ordenada por prioridade de status.
 - [x] LST-02: dentro do mesmo status, a OS mais antiga vem primeiro.
 - [x] LST-03: OS finalizadas e entregues ficam fora da listagem, sem remoção do banco.
+- [x] LST-04: OS canceladas também ficam fora da listagem (AD-017): ela mostra só os quatro status em andamento do enunciado.
 
 ## Out of Scope
 
@@ -24,8 +25,7 @@ A fase 2 exige que a listagem de OS da oficina mostre primeiro o que está em an
 
 | Assumption / decision | Chosen default | Rationale | Confirmed? |
 | --- | --- | --- | --- |
-| OS `CANCELADA` | Continua na listagem | Decisão do usuário: removê-la seria regressão da fase 1 | y |
-| Posição de `CANCELADA` na ordem | Última, depois de `RECEBIDA` | O requisito não a cita; status final sem ação pendente fica no fim | n |
+| OS `CANCELADA` | Fora da listagem, como `FINALIZADA` e `ENTREGUE` (revisão AD-017, 2026-12-21) | Decisão do usuário: o enunciado ordena só os quatro status em andamento | y |
 | Desempate de mesma data de abertura | `id` crescente | Mantém a ordem estável entre páginas | y |
 
 **Open questions:** none - all resolved or logged above.
@@ -42,13 +42,13 @@ A fase 2 exige que a listagem de OS da oficina mostre primeiro o que está em an
 
 **Acceptance Criteria**:
 
-1. WHEN o funcionário lista as OS THEN o sistema SHALL ordenar por status na sequência `EM_EXECUCAO`, `AGUARDANDO_APROVACAO`, `EM_DIAGNOSTICO`, `RECEBIDA`, `CANCELADA`.
+1. WHEN o funcionário lista as OS THEN o sistema SHALL ordenar por status na sequência `EM_EXECUCAO`, `AGUARDANDO_APROVACAO`, `EM_DIAGNOSTICO`, `RECEBIDA`.
 2. WHEN duas OS têm o mesmo status THEN o sistema SHALL listar primeiro a de `abertaEm` menor e, com `abertaEm` igual, a de `id` menor.
-3. WHEN o funcionário lista as OS THEN o sistema SHALL omitir as OS com status `FINALIZADA` ou `ENTREGUE`.
-4. The sistema SHALL manter as OS `FINALIZADA` e `ENTREGUE` acessíveis por `GET /ordens-servico/{id}` e no tempo médio de execução.
+3. WHEN o funcionário lista as OS THEN o sistema SHALL omitir as OS com status `FINALIZADA`, `ENTREGUE` ou `CANCELADA`.
+4. The sistema SHALL manter as OS `FINALIZADA`, `ENTREGUE` e `CANCELADA` acessíveis por `GET /ordens-servico/{id}` e no tempo médio de execução.
 5. The sistema SHALL calcular `totalElementos` da página só com as OS listadas.
 
-**Independent Test**: Criar OS em todos os status com datas variadas; a listagem devolve a ordem esperada, sem `FINALIZADA` e `ENTREGUE`, e o detalhe de uma OS `ENTREGUE` continua respondendo 200.
+**Independent Test**: Criar OS em todos os status com datas variadas; a listagem devolve a ordem esperada, sem `FINALIZADA`, `ENTREGUE` e `CANCELADA`, e o detalhe de uma OS `ENTREGUE` continua respondendo 200.
 
 ---
 
@@ -59,11 +59,12 @@ A fase 2 exige que a listagem de OS da oficina mostre primeiro o que está em an
 | LST-01 | P1: Listar OS em andamento por prioridade | - | Done |
 | LST-02 | P1: Listar OS em andamento por prioridade | - | Done |
 | LST-03 | P1: Listar OS em andamento por prioridade | - | Done |
+| LST-04 | P1: Listar OS em andamento por prioridade | - | Done |
 
-**Coverage:** 3 total, 3 mapped to tasks, 0 unmapped
+**Coverage:** 4 total, 4 done
 
 ---
 
 ## Success Criteria
 
-- [ ] Integração com PostgreSQL cobre ordem por status, ordem por data e exclusão de `FINALIZADA`/`ENTREGUE` com paginação.
+- [x] Integração com PostgreSQL cobre ordem por status, ordem por data e exclusão de `FINALIZADA`/`ENTREGUE`/`CANCELADA` com paginação.

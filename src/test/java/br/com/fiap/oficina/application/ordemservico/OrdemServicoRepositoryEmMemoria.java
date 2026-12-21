@@ -34,7 +34,7 @@ class OrdemServicoRepositoryEmMemoria implements OrdemServicoRepository {
     public Pagina<OrdemServico> listarPorPrioridade(int pagina, int tamanho) {
         List<StatusOrdemServico> prioridade = List.of(StatusOrdemServico.EM_EXECUCAO,
                 StatusOrdemServico.AGUARDANDO_APROVACAO, StatusOrdemServico.EM_DIAGNOSTICO,
-                StatusOrdemServico.RECEBIDA, StatusOrdemServico.CANCELADA);
+                StatusOrdemServico.RECEBIDA);
         return Pagina.de(armazenadas.keySet().stream().map(id -> copia(id, armazenadas.get(id)))
                 .filter(o -> prioridade.contains(o.getStatus()))
                 .sorted(Comparator.comparing((OrdemServico o) -> prioridade.indexOf(o.getStatus()))

@@ -1,50 +1,34 @@
 package br.com.fiap.oficina.infrastructure.gateway.cliente;
 
-import br.com.fiap.oficina.application.cliente.ClienteDTO;
-import br.com.fiap.oficina.application.cliente.ConsultarClientes;
-import br.com.fiap.oficina.application.cliente.ConsultarVeiculos;
-import br.com.fiap.oficina.application.cliente.RegistrarEmailDoCliente;
-import br.com.fiap.oficina.application.cliente.VeiculoDTO;
-import br.com.fiap.oficina.domain.DomainException;
+import br.com.fiap.oficina.application.cliente.ClienteEVeiculoDTO;
+import br.com.fiap.oficina.application.cliente.IdentificarClienteEVeiculo;
+import br.com.fiap.oficina.application.cliente.IdentificarClienteEVeiculoDTO;
 import br.com.fiap.oficina.domain.cliente.CpfCnpj;
-import br.com.fiap.oficina.domain.cliente.Placa;
 import br.com.fiap.oficina.domain.ordemservico.CadastroDeClientes;
+import br.com.fiap.oficina.domain.ordemservico.DadosDoCliente;
+import br.com.fiap.oficina.domain.ordemservico.DadosDoVeiculo;
 import br.com.fiap.oficina.domain.ordemservico.VeiculoIdentificado;
 import org.springframework.stereotype.Component;
 
 @Component
 public class CadastroDeClientesImpl implements CadastroDeClientes {
 
-    private final ConsultarClientes clientes;
-    private final ConsultarVeiculos veiculos;
-    private final RegistrarEmailDoCliente registrarEmail;
+    private final IdentificarClienteEVeiculo identificar;
 
-    CadastroDeClientesImpl(ConsultarClientes clientes, ConsultarVeiculos veiculos,
-            RegistrarEmailDoCliente registrarEmail) {
-        this.clientes = clientes;
-        this.veiculos = veiculos;
-        this.registrarEmail = registrarEmail;
+    CadastroDeClientesImpl(IdentificarClienteEVeiculo identificar) {
+        this.identificar = identificar;
     }
 
     @Override
-    public void registrarEmail(String cpfCnpj, String email) {
-        registrarEmail.executar(cpfCnpj, email);
+    public VeiculoIdentificado identificarOuCadastrar(DadosDoCliente cliente, DadosDoVeiculo veiculo) {
+        ClienteEVeiculoDTO identificados = identificar.executar(new IdentificarClienteEVeiculoDTO(cliente.nome(),
+                cliente.cpfCnpj(), cliente.email(), veiculo.placa(), veiculo.marca(), veiculo.modelo(), veiculo.ano()));
+        return new VeiculoIdentificado(identificados.veiculo().id(), identificados.cliente().cpfCnpj(),
+                identificados.veiculo().placa());
     }
 
     @Override
     public String normalizarCpfCnpj(String cpfCnpj) {
         return new CpfCnpj(cpfCnpj).valor();
-    }
-
-    @Override
-    public VeiculoIdentificado identificar(String cpfCnpj, String placa) {
-        String cpfCnpjNormalizado = new CpfCnpj(cpfCnpj).valor();
-        String placaNormalizada = new Placa(placa).valor();
-        ClienteDTO cliente = clientes.buscarPorCpfCnpj(cpfCnpjNormalizado);
-        VeiculoDTO veiculo = veiculos.buscarPorPlaca(placaNormalizada);
-        if (!veiculo.clienteId().equals(cliente.id())) {
-            throw new DomainException("VEICULO_DE_OUTRO_CLIENTE", "Veiculo pertence a outro cliente");
-        }
-        return new VeiculoIdentificado(veiculo.id(), cpfCnpjNormalizado, placaNormalizada);
     }
 }

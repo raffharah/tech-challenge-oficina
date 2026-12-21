@@ -77,7 +77,7 @@
 - **Trade-off**: A prioridade dos status fica escrita na query, e não no domínio. A listagem do cliente segue da mais recente para a mais antiga, com todos os status.
 - **Scope**: listagem-priorizada; `infrastructure/db/ordemservico`.
 - **Date**: 2026-11-26
-- **Status**: active
+- **Status**: revised by AD-017 (`CANCELADA` sai da listagem)
 
 ### AD-010
 - **Decision**: A decisão do orçamento chega por um único endpoint, `POST /cliente/ordens-servico/{id}/decisao`, com `{cpfCnpj, decisao: APROVADO | RECUSADO}`. As rotas `/aprovacao` e `/rejeicao` são removidas. A identificação continua pelo CPF/CNPJ do titular (AD-001).
@@ -93,7 +93,7 @@
 - **Trade-off**: O corpo antigo (`cpfCnpj` + `placa`) deixa de existir. `cliente.email` aceita nulo, porque o cliente pode ser cadastrado antes de abrir a primeira OS.
 - **Scope**: abertura-os-completa; `domain/ordemservico`, `domain/cliente`, migration `V5`.
 - **Date**: 2026-11-26
-- **Status**: active
+- **Status**: revised by AD-016 (cliente e veículo deixam de precisar de cadastro prévio)
 
 ### AD-012
 - **Decision**: Toda mudança de status da OS, inclusive a abertura, envia e-mail ao titular por uma porta `NotificacaoDeStatus` do domínio. A implementação fica em `infrastructure/gateway`, envia só depois do commit e registra a falha de envio em log, sem desfazer a mudança.
@@ -125,6 +125,22 @@
 - **Trade-off**: Quem alcança a aplicação vê se ela está `UP`, sem mais nenhum detalhe. Liveness sem banco evita reiniciar pods quando só o banco cai.
 - **Scope**: refatoracao-conteinerizacao; `pom.xml`, `application.yml`, `SecurityConfig`, `Dockerfile`, `docker-compose.yml`.
 - **Date**: 2026-11-30
+- **Status**: active
+
+### AD-016
+- **Decision**: A abertura da OS recebe os dados do cliente (`nome`, `cpfCnpj`, `email`) e do veículo (`placa`, `marca`, `modelo`, `ano`), além de `servicos` e `itens`. Cliente e veículo são localizados pelo CPF/CNPJ e pela placa; o que não existir é cadastrado na mesma transação da OS, e o que existir mantém o cadastro, exceto o e-mail, gravado ou substituído. O caso de uso `IdentificarClienteEVeiculo` (contexto cliente) substitui `RegistrarEmailDoCliente` e é chamado pela porta `CadastroDeClientes.identificarOuCadastrar`.
+- **Reason**: O enunciado pede que a abertura receba "os dados do cliente, veículo, serviços e peças" (`docs/fase2-tech-challenge.md:27`); o grupo decidiu seguir o texto ao pé da letra. Revisa AD-011, que exigia cliente e veículo já cadastrados.
+- **Trade-off**: Nome, marca, modelo e ano enviados para cadastros existentes são ignorados, sem aviso; alterá-los continua nas rotas `PUT`. O corpo da abertura muda de novo. A placa de outro cliente segue recusada (`VEICULO_DE_OUTRO_CLIENTE`). A OS valida serviços e itens antes de cadastrar, e a transação do controller desfaz os cadastros se a abertura falhar depois.
+- **Scope**: abertura-os-completa; `domain/ordemservico`, `application/cliente`, `infrastructure/gateway/cliente`, `infrastructure/http/ordemservico`.
+- **Date**: 2026-12-21
+- **Status**: active
+
+### AD-017
+- **Decision**: A listagem da oficina (`GET /ordens-servico`) mostra só as OS em andamento, `EM_EXECUCAO`, `AGUARDANDO_APROVACAO`, `EM_DIAGNOSTICO` e `RECEBIDA`, nessa ordem, e omite `FINALIZADA`, `ENTREGUE` e `CANCELADA`. Nenhuma OS é apagada: todas seguem em `GET /ordens-servico/{id}`.
+- **Reason**: O enunciado ordena apenas esses quatro status (`docs/fase2-tech-challenge.md:31`); o grupo decidiu seguir o texto ao pé da letra. Revisa AD-009, que mantinha `CANCELADA` no fim da lista.
+- **Trade-off**: OS canceladas deixam de aparecer na listagem da oficina; a listagem do cliente continua com todos os status do titular.
+- **Scope**: listagem-priorizada; `infrastructure/db/ordemservico`, `OrdemServicoController`.
+- **Date**: 2026-12-21
 - **Status**: active
 
 ## Handoff
