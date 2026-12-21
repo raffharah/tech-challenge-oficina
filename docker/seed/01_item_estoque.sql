@@ -1,14 +1,13 @@
--- Seed do catalogo da oficina: pecas, insumos e servicos.
+-- Seed das pecas e insumos do estoque da oficina.
 --
--- Executado pelo servico `seed` do docker-compose depois das migrations.
--- Idempotente: SKU (item) e nome (servico) sao unicos sem diferenciar maiusculas;
--- registros ja existentes nao sao alterados, preservando saldos movimentados pelo uso.
+-- Executado pelo servico `seed` do docker-compose depois das migrations, em uma unica
+-- transacao com os demais arquivos desta pasta, na ordem do prefixo numerico.
+-- Idempotente: SKU e unico sem diferenciar maiusculas; itens ja existentes nao sao
+-- alterados, preservando saldos movimentados pelo uso.
 --
--- O valor padrao do servico e a mao de obra. Pecas e insumos nao pertencem ao
--- servico no modelo: sao incluidos na OS a parte. Cada bloco abaixo indica o kit
--- sugerido (item x quantidade) para o atendente incluir junto com o servico.
-
-begin;
+-- Pecas e insumos nao pertencem ao servico no modelo: sao incluidos na OS a parte.
+-- Cada bloco abaixo indica o kit sugerido (item x quantidade) de um servico de
+-- 02_servico.sql para o atendente incluir junto com o servico.
 
 -- Troca de oleo do motor e filtro
 -- Kit: INS-OLEO-5W30-1L x4, PEC-FILTRO-OLEO-3/4UNF x1, PEC-ARRUELA-BUJAO-M14 x1
@@ -50,12 +49,3 @@ insert into item_estoque (sku, nome, tipo, preco_venda, saldo_fisico) values
     ('INS-GRAXA-LITIO-500G', 'Graxa multiuso à base de lítio NLGI 2 - pote 500 g', 'INSUMO', 27.90, 15),
     ('INS-DESENGRIPANTE-300ML', 'Desengripante e lubrificante spray - lata 300 ml', 'INSUMO', 22.90, 20)
 on conflict ((lower(sku))) do nothing;
-
-insert into servico (nome, valor_padrao) values
-    ('Troca de óleo do motor e filtro', 90.00),
-    ('Substituição de pastilhas e fluido de freio dianteiro', 180.00),
-    ('Substituição da correia dentada e bomba d''água', 380.00),
-    ('Revisão do sistema de ignição e admissão', 150.00)
-on conflict ((lower(nome))) do nothing;
-
-commit;
