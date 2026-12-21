@@ -33,6 +33,25 @@ jobs:
           java-version: "21"
           cache: maven
 
+      # O cache: maven guarda só ~/.m2/repository; a distribuição do Maven baixada pelo wrapper
+      # fica em ~/.m2/wrapper e é guardada à parte, pela versão em maven-wrapper.properties
+      - name: Cache do Maven do wrapper
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+
+      # O download do Maven pelo wrapper já falhou por instabilidade de rede (PRs #21 e #22);
+      # tenta até 3 vezes antes do build, que então encontra o Maven pronto
+      - name: Maven do wrapper
+        run: |
+          for tentativa in 1 2 3; do
+            ./mvnw -B --version && exit 0
+            echo "Download do Maven falhou (tentativa $tentativa); nova tentativa em 15 s"
+            sleep 15
+          done
+          exit 1
+
       # Compila e roda unitários, ArchUnit e integração (Testcontainers usa o Docker do runner);
       # falha se a cobertura de domain ou application ficar abaixo de 80%
       - name: Build e testes (./mvnw verify)
