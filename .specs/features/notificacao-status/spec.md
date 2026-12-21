@@ -6,8 +6,8 @@ A fase 2 pede a atualização de status da OS por uma ferramenta como e-mail (`d
 
 ## Goals
 
-- [ ] NTF-01: toda mudança de status da OS envia e-mail ao cliente titular.
-- [ ] NTF-02: falha no envio não desfaz nem bloqueia a mudança de status.
+- [x] NTF-01: toda mudança de status da OS envia e-mail ao cliente titular.
+- [x] NTF-02: falha no envio não desfaz nem bloqueia a mudança de status.
 
 ## Out of Scope
 
@@ -63,15 +63,15 @@ A fase 2 pede a atualização de status da OS por uma ferramenta como e-mail (`d
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| NTF-01 | P1: Enviar e-mail a cada mudança de status | - | Pending |
-| NTF-02 | P1: Enviar e-mail a cada mudança de status | - | Pending |
+| NTF-01 | P1: Enviar e-mail a cada mudança de status | - | Implemented |
+| NTF-02 | P1: Enviar e-mail a cada mudança de status | - | Implemented |
 
-**Coverage:** 2 total, 0 mapped to tasks, 2 unmapped
+**Coverage:** 2 total, 2 implemented
 
 ---
 
 ## Success Criteria
 
-- [ ] Unitários de `application` cobrem envio e ausência de envio quando a regra falha.
-- [ ] Integração cobre envio contra SMTP de teste e falha de SMTP sem afetar o status.
-- [ ] `docs/ddd/linguagem-ubiqua.md` (Decisões do MVP) e `docs/ddd/modelo-de-dominio.md` atualizados.
+- [x] Unitários de `application` cobrem envio e ausência de envio quando a regra falha.
+- [x] Integração cobre envio contra SMTP de teste e falha de SMTP sem afetar o status.
+- [x] `docs/ddd/linguagem-ubiqua.md` (Decisões do MVP) e `docs/ddd/modelo-de-dominio.md` atualizados.
